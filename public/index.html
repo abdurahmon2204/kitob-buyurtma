@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mutolaa — O'zbekistondagi Zamonaviy Onlayn Kitob Do'koni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          cream: '#FAF8F5', creamDark: '#F2EDE4',
+          forest: { DEFAULT: '#1B4332', light: '#2D6A4F', dark: '#122E22', 50: '#ECFDF5' },
+          amberGold: { DEFAULT: '#D97706', light: '#F59E0B', dark: '#B45309' }
+        },
+        fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['"Inter"', 'system-ui', 'sans-serif'] },
+        boxShadow: { 'soft': '0 4px 20px -2px rgba(27, 67, 50, 0.06)' }
+      } }
+    }
+  </script>
+  <style>
+    body { background-color: #FAF8F5; color: #1E293B; font-family: 'Inter', sans-serif; }
+    .book-cover-3d { position: relative; border-radius: 3px 8px 8px 3px; overflow: hidden;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1);
+      box-shadow: -3px 4px 14px rgba(15,23,42,.18), inset 10px 0 18px -6px rgba(0,0,0,.35), inset -2px 0 4px rgba(255,255,255,.18); }
+    .book-cover-3d::before { content:''; position:absolute; top:0; bottom:0; left:0; width:14px; z-index:20; pointer-events:none;
+      background: linear-gradient(90deg, rgba(0,0,0,.32) 0%, rgba(255,255,255,.18) 28%, rgba(0,0,0,.15) 55%, rgba(255,255,255,.08) 78%, transparent 100%); }
+    .book-cover-3d::after { content:''; position:absolute; inset:0; z-index:15; pointer-events:none;
+      background: linear-gradient(135deg, rgba(255,255,255,.14) 0%, transparent 45%, rgba(0,0,0,.12) 100%); }
+    .group:hover .book-cover-3d { transform: translateY(-6px) rotateY(-4deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .animate-float-1 { animation: floatSlow 5.5s ease-in-out infinite; }
+    .animate-float-2 { animation: floatSlow 6.5s ease-in-out infinite .8s; }
+    .animate-float-3 { animation: floatSlow 6s ease-in-out infinite 1.6s; }
+    @keyframes toastIn { from { opacity:0; transform: translateY(16px) scale(.96); } to { opacity:1; transform: none; } }
+    .toast-enter { animation: toastIn .28s cubic-bezier(.22,1,.36,1) forwards; }
+    .inp { width:100%; padding:.625rem .875rem; border-radius:.75rem; background:#fff; border:1px solid #e7e5e4; font-size:.875rem; outline:none; }
+    .inp:focus { border-color:#1B4332; box-shadow:0 0 0 3px rgba(27,67,50,.12); }
+    .lbl { display:block; font-size:.75rem; font-weight:600; color:#334155; margin-bottom:.375rem; }
+    .spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="antialiased selection:bg-forest selection:text-white overflow-x-hidden">
+
+  <!-- ANNOUNCEMENT -->
+  <div class="bg-forest text-cream text-xs sm:text-sm py-2 px-4 text-center font-medium tracking-wide">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <span>150 000 so'mdan ortiq xaridlarga <strong class="text-amber-300">BEPUL yetkazib berish!</strong></span>
+      <span class="hidden sm:inline text-emerald-300/60">|</span>
+      <span>10% chegirma promokodi: <button onclick="copyPromoCode()" class="underline decoration-amber-400 font-bold text-amber-300 hover:text-amber-200 transition cursor-pointer">KITOB10</button></span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 rounded-xl bg-forest text-cream flex items-center justify-center shadow-sm group-hover:bg-forest-light transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-serif text-xl sm:text-2xl font-bold text-forest tracking-tight leading-none">Mutolaa</span>
+            <span class="text-[10px] uppercase tracking-[0.18em] text-amberGold font-semibold mt-0.5">Kitoblar Olami</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700">
+          <a href="#katalog" class="hover:text-forest transition-colors">Katalog</a>
+          <a href="#katalog" onclick="filterByBestsellers()" class="hover:text-forest transition-colors">Bestsellerlar</a>
+          <a href="#afzalliklar" class="hover:text-forest transition-colors">Afzalliklar</a>
+          <a href="#aloqa" class="hover:text-forest transition-colors">Aloqa</a>
+        </nav>
+
+        <div class="hidden md:flex flex-1 max-w-sm mx-2 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" id="desktopSearchInput" placeholder="Kitob yoki muallifni izlang..." class="inp !pl-10">
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Auth area (rendered by JS) -->
+          <div id="authArea" class="relative"></div>
+
+          <button onclick="openWishlistModal()" class="relative p-2.5 rounded-xl bg-white border border-stone-200 text-slate-700 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer" aria-label="Sevimlilar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+            <span id="wishlistBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold items-center justify-center">0</span>
+          </button>
+
+          <button onclick="openCartDrawer()" class="relative flex items-center gap-2 px-3 py-2.5 sm:px-4 rounded-xl bg-forest text-cream hover:bg-forest-dark transition-colors shadow-sm cursor-pointer" aria-label="Savat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>
+            <span class="hidden sm:inline text-sm font-semibold">Savat</span>
+            <span id="cartBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-amberGold text-white text-[11px] font-bold flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:hidden pb-3 relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-[1.15rem] -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        <input type="text" id="mobileSearchInput" placeholder="Kitob yoki muallifni izlang..." class="inp !pl-10">
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-creamDark/70 via-cream to-cream pt-10 pb-14 sm:pt-16 sm:pb-20">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-forest/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-80 h-80 bg-amberGold/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div class="lg:col-span-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest/10 text-forest text-xs sm:text-sm font-semibold mb-5">
+            <span class="w-2 h-2 rounded-full bg-amberGold"></span> O'zbekistonning ishonchli kitob do'koni
+          </div>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-slate-900 leading-[1.15] tracking-tight mb-5">
+            Har bir sahifada <span class="text-forest italic">yangi dunyo</span> kashf eting
+          </h1>
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+            O'zbek va jahon adabiyotining eng sara asarlari, biznes hamda shaxsiy rivojlanish kitoblari — 100% asl nashrlar va O'zbekistonning barcha viloyatlariga tezkor yetkazib berish xizmati bilan.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <a href="#katalog" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-forest text-cream font-semibold hover:bg-forest-dark transition-all shadow-md flex items-center justify-center gap-2">Katalogni ko'rish</a>
+            <a href="#katalog" onclick="filterByBestsellers()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white text-forest border border-forest/20 font-semibold hover:bg-forest/5 transition-all flex items-center justify-center gap-2"><span class="text-amberGold">★</span> Bestsellerlar</a>
+          </div>
+          <div class="mt-9 pt-7 border-t border-stone-200/90 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0">
+            <div><p class="font-serif text-2xl sm:text-3xl font-bold text-forest">5 000+</p><p class="text-xs text-slate-500 mt-0.5">Kitob nomlari</p></div>
+            <div><p class="font-serif text-2xl sm:text-3xl font-bold text-forest">14</p><p class="text-xs text-slate-500 mt-0.5">Hududga yetkazish</p></div>
+            <div><p class="font-serif text-2xl sm:text-3xl font-bold text-forest">4.9 ★</p><p class="text-xs text-slate-500 mt-0.5">Mijozlar bahosi</p></div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 flex items-center justify-center">
+          <div id="heroShowcase" class="relative w-full max-w-lg h-[320px] sm:h-[380px] flex items-center justify-center gap-3 sm:gap-5"></div>
+        </div>
+      </div>
+
+      <div id="afzalliklar" class="mt-14 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft"><h3 class="font-semibold text-slate-900 text-sm">🚚 O'zbekiston bo'ylab yetkazib berish</h3><p class="text-xs text-slate-500 mt-1">Toshkentda 24 soat, viloyatlarga 2-3 kun ichida</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft"><h3 class="font-semibold text-slate-900 text-sm">✅ 100% asl nashrlar</h3><p class="text-xs text-slate-500 mt-1">Sifatli qog'oz va rasmiy nashriyot mahsulotlari</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft"><h3 class="font-semibold text-slate-900 text-sm">💳 Click / Payme / Naqd to'lov</h3><p class="text-xs text-slate-500 mt-1">Sizga qulay bo'lgan istalgan usulda to'lang</p></div>
+        <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-soft"><h3 class="font-semibold text-slate-900 text-sm">💬 24/7 mijozlarni qo'llab-quvvatlash</h3><p class="text-xs text-slate-500 mt-1">Kitob tanlashda bepul maslahat beramiz</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="katalog" class="py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amberGold">Kitoblar javoni</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Barcha kitoblar katalogi</h2>
+          <p id="resultsCount" class="text-sm text-slate-500 mt-1">Yuklanmoqda...</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="bestsellerOnlyBtn" onclick="toggleBestsellerFilter()" class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer"><span class="text-amberGold">★</span><span>Faqat bestsellerlar</span></button>
+          <select id="sortSelect" onchange="renderCatalog()" class="bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none cursor-pointer">
+            <option value="popular">Saralash: Ommabop</option>
+            <option value="price-asc">Narx: arzonidan</option>
+            <option value="price-desc">Narx: qimmatidan</option>
+            <option value="rating">Reyting bo'yicha</option>
+          </select>
+        </div>
+      </div>
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-7"></div>
+      <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/80">
+        <h3 class="font-serif text-xl font-bold text-slate-900">Hech qanday kitob topilmadi</h3>
+        <p class="text-sm text-slate-500 mt-1.5">Qidiruv so'zini o'zgartirib ko'ring yoki filtrlarni tozalang.</p>
+        <button onclick="resetAllFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold hover:bg-forest-dark transition cursor-pointer">Filtrlarni tozalash</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="py-14 sm:py-16 bg-creamDark/60 border-y border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-amberGold">Kitobxonlar ishonchi</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-1">Mijozlarimiz fikrlari</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-soft"><div class="text-amberGold text-sm mb-3">★★★★★</div><p class="text-slate-600 text-sm leading-relaxed mb-5">"Samarqandga buyurtma berdim, atigi 2 kunda chiroyli qadoqlangan holda yetib keldi. Qog'oz sifati a'lo, albatta yana xarid qilaman!"</p><p class="font-semibold text-sm text-slate-900">Dilnoza Karimova</p><p class="text-xs text-slate-500">Samarqand shahri</p></div>
+        <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-soft"><div class="text-amberGold text-sm mb-3">★★★★★</div><p class="text-slate-600 text-sm leading-relaxed mb-5">"'Atom odatlar' va 'O'tkan kunlar' kitoblarini KITOB10 promokodi bilan arzonroq oldim. Sayt juda qulay va tez ishlar ekan."</p><p class="font-semibold text-sm text-slate-900">Sardorbek Tursunov</p><p class="text-xs text-slate-500">Toshkent shahri</p></div>
+        <div class="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-soft"><div class="text-amberGold text-sm mb-3">★★★★★</div><p class="text-slate-600 text-sm leading-relaxed mb-5">"Farzandlarim uchun 'Sariq devni minib' va 'Kichkina shahzoda'ni buyurtma qildim. Sovg'abop qilib o'rab berishgani juda yoqdi."</p><p class="font-semibold text-sm text-slate-900">Malika Abdullayeva</p><p class="text-xs text-slate-500">Namangan viloyati</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="aloqa" class="bg-forest text-cream/90 pt-14 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15">
+        <div>
+          <span class="font-serif text-2xl font-bold text-white">Mutolaa</span>
+          <p class="text-sm text-emerald-100/80 leading-relaxed mt-3">Ma'rifat va bilim ulashuvchi zamonaviy onlayn kitob do'koni. Eng yaxshi asarlarni uyingizgacha yetkazib beramiz.</p>
+        </div>
+        <div>
+          <h4 class="font-serif text-lg font-semibold text-white mb-4">Bo'limlar</h4>
+          <ul class="space-y-2.5 text-sm text-emerald-100/80">
+            <li><a href="#katalog" data-c="O'zbek adabiyoti" onclick="setCategory(this.dataset.c)" class="hover:text-amber-300 transition">O'zbek adabiyoti</a></li>
+            <li><a href="#katalog" data-c="Jahon adabiyoti" onclick="setCategory(this.dataset.c)" class="hover:text-amber-300 transition">Jahon adabiyoti</a></li>
+            <li><a href="#katalog" data-c="Biznes va rivojlanish" onclick="setCategory(this.dataset.c)" class="hover:text-amber-300 transition">Biznes va rivojlanish</a></li>
+            <li><a href="#katalog" data-c="Bolalar adabiyoti" onclick="setCategory(this.dataset.c)" class="hover:text-amber-300 transition">Bolalar adabiyoti</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-serif text-lg font-semibold text-white mb-4">Bog'lanish</h4>
+          <ul class="space-y-2.5 text-sm text-emerald-100/80">
+            <li>📍 Toshkent sh., Chilonzor tumani, Bunyodkor ko'chasi, 15-uy</li>
+            <li>📞 <a href="tel:+998712004545" class="hover:text-white transition">+998 (71) 200-45-45</a></li>
+            <li>🕒 Har kuni: 09:00 – 21:00</li>
+            <li>✉️ info@mutolaa.uz</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-serif text-lg font-semibold text-white mb-4">Yangiliklarga obuna</h4>
+          <p class="text-sm text-emerald-100/80 mb-3.5">Yangi nashrlar va maxsus chegirmalar haqida birinchilardan bo'lib xabar toping.</p>
+          <form onsubmit="handleNewsletter(event)" class="flex flex-col gap-2.5">
+            <input type="email" id="newsletterEmail" required placeholder="Elektron pochtangiz..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-emerald-100/50 text-sm focus:outline-none focus:border-amber-400">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amberGold hover:bg-amberGold-dark text-white font-semibold text-sm transition cursor-pointer">Obuna bo'lish</button>
+          </form>
+        </div>
+      </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-100/60">
+        <p>© 2026 Mutolaa Kitoblar Olami. Barcha huquqlar himoyalangan.</p>
+        <p>O'zbekistonda mehr bilan yaratilgan</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ MODALLAR ============ -->
+  <!-- Kitob tafsiloti -->
+  <div id="bookDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-stone-200 relative">
+      <button onclick="closeModal('bookDetailModal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-600 flex items-center justify-center shadow-sm cursor-pointer" aria-label="Yopish">✕</button>
+      <div id="bookDetailContent" class="p-6 sm:p-8"></div>
+    </div>
+  </div>
+
+  <!-- Savat -->
+  <div id="cartDrawerOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50" onclick="closeCartDrawer()"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    <div class="px-6 py-5 border-b border-stone-200 flex items-center justify-between bg-white">
+      <div class="flex items-center gap-2.5"><h3 class="font-serif text-xl font-bold text-slate-900">Savatcha</h3><span id="cartDrawerCount" class="px-2 py-0.5 rounded-full bg-forest/10 text-forest text-xs font-bold">0 ta</span></div>
+      <button onclick="closeCartDrawer()" class="p-2 rounded-xl hover:bg-stone-100 text-slate-500 cursor-pointer">✕</button>
+    </div>
+    <div id="freeDeliveryBanner" class="px-6 py-3 bg-emerald-50/80 border-b border-emerald-100 text-xs text-forest"></div>
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+    <div id="cartFooter" class="p-6 bg-white border-t border-stone-200 space-y-4">
+      <div>
+        <div class="flex gap-2">
+          <input type="text" id="promoInput" placeholder="Promokod (masalan: KITOB10)" class="inp uppercase">
+          <button onclick="applyPromoCode()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-forest transition cursor-pointer shrink-0">Qo'llash</button>
+        </div>
+        <p id="promoFeedback" class="text-xs mt-1.5 hidden"></p>
+      </div>
+      <div class="space-y-2 text-sm border-t border-stone-100 pt-3">
+        <div class="flex justify-between text-slate-600"><span>Kitoblar narxi:</span><span id="cartSubtotal" class="font-medium text-slate-900">0 so'm</span></div>
+        <div id="cartDiscountRow" class="hidden justify-between text-emerald-700"><span>Chegirma (KITOB10):</span><span id="cartDiscount" class="font-semibold">-0 so'm</span></div>
+        <div class="flex justify-between text-slate-600"><span>Yetkazib berish:</span><span id="cartDelivery" class="font-medium text-slate-900">0 so'm</span></div>
+        <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-stone-200"><span>Jami to'lov:</span><span id="cartTotal" class="text-forest text-lg">0 so'm</span></div>
+      </div>
+      <button onclick="openCheckoutModal()" class="w-full py-3.5 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md transition cursor-pointer">Buyurtma berish</button>
+    </div>
+  </aside>
+
+  <!-- Checkout -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-stone-200 relative">
+      <button onclick="closeModal('checkoutModal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-stone-100 text-slate-600 flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      <div id="checkoutFormView" class="p-6 sm:p-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-amberGold">Rasmiylashtirish</span>
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1 mb-6">Buyurtma ma'lumotlari</h3>
+        <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-4">
+          <div><label class="lbl">Ism va familiya *</label><input type="text" id="custName" required class="inp" placeholder="Masalan: Jasur Rahimov"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="lbl">Telefon raqami *</label><input type="tel" id="custPhone" required class="inp" placeholder="+998 90 123 45 67"></div>
+            <div><label class="lbl">Viloyat / Shahar *</label>
+              <select id="custRegion" required class="inp">
+                <option>Toshkent shahri</option><option>Toshkent viloyati</option><option>Samarqand</option><option>Namangan</option><option>Andijon</option><option>Farg'ona</option><option>Buxoro</option><option>Xorazm</option><option>Qashqadaryo</option><option>Surxondaryo</option><option>Navoiy</option><option>Jizzax</option><option>Sirdaryo</option><option>Qoraqalpog'iston</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="lbl">To'liq manzil *</label><input type="text" id="custAddress" required minlength="5" class="inp" placeholder="Tuman, ko'cha, uy raqami va mo'ljal..."></div>
+          <div>
+            <label class="lbl">To'lov turi *</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer"><input type="radio" name="paymentMethod" value="Karta" checked onchange="renderCardPayBox()" class="peer hidden"><div class="p-3 rounded-xl bg-white border border-stone-200 text-center text-sm font-semibold text-slate-700 peer-checked:border-forest peer-checked:bg-forest/5 peer-checked:text-forest transition">💳 Karta orqali</div></label>
+              <label class="cursor-pointer"><input type="radio" name="paymentMethod" value="Naqd pul" onchange="renderCardPayBox()" class="peer hidden"><div class="p-3 rounded-xl bg-white border border-stone-200 text-center text-sm font-semibold text-slate-700 peer-checked:border-forest peer-checked:bg-forest/5 peer-checked:text-forest transition">💵 Naqd pul</div></label>
+            </div>
+            <div id="cardPayBox" class="mt-3"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-stone-200 flex items-center justify-between"><span class="text-sm text-slate-600">To'lanadigan summa:</span><span id="checkoutTotalAmount" class="font-serif text-xl font-bold text-forest">0 so'm</span></div>
+          <button id="orderSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md transition cursor-pointer disabled:opacity-60">Buyurtmani tasdiqlash</button>
+        </form>
+      </div>
+      <div id="checkoutSuccessView" class="hidden p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-forest flex items-center justify-center mx-auto mb-5 text-3xl">✓</div>
+        <span class="inline-block px-3 py-1 rounded-full bg-amberGold/15 text-amberGold-dark text-xs font-bold mb-3" id="orderNumberBadge"></span>
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Buyurtmangiz qabul qilindi!</h3>
+        <p class="text-sm text-slate-600 mt-2.5 leading-relaxed max-w-md mx-auto">Operatorimiz tez orada siz bilan bog'lanib, yetkazib berish vaqtini tasdiqlaydi.</p>
+        <div id="orderPayInstructions" class="mt-5 text-left"></div>
+        <div id="orderSummaryBox" class="mt-6 p-4 rounded-2xl bg-white border border-stone-200 text-left text-sm space-y-1.5"></div>
+        <button onclick="closeModal('checkoutModal')" class="mt-6 w-full py-3 rounded-xl bg-forest text-cream font-semibold text-sm hover:bg-forest-dark transition cursor-pointer">Xaridni davom ettirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kirish / Ro'yxatdan o'tish -->
+  <div id="authModal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-stone-200 relative p-6 sm:p-8">
+      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-stone-100 text-slate-600 flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      <h3 class="font-serif text-2xl font-bold text-slate-900 text-center mb-1" id="authTitle">Xush kelibsiz</h3>
+      <p class="text-xs text-slate-500 text-center mb-5" id="authSubtitle">Buyurtma berish uchun hisobingizga kiring</p>
+      <div class="grid grid-cols-2 gap-1 p-1 bg-stone-200/70 rounded-xl mb-5">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-semibold cursor-pointer">Kirish</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-semibold cursor-pointer">Ro'yxatdan o'tish</button>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div><label class="lbl">Telefon raqami</label><input type="tel" id="loginPhone" required class="inp" placeholder="+998 90 123 45 67" autocomplete="tel"></div>
+        <div><label class="lbl">Parol</label><input type="password" id="loginPassword" required class="inp" autocomplete="current-password"></div>
+        <p id="loginError" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md transition cursor-pointer disabled:opacity-60">Kirish</button>
+      </form>
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+        <div><label class="lbl">Ism va familiya</label><input type="text" id="regName" required minlength="2" class="inp" autocomplete="name"></div>
+        <div><label class="lbl">Telefon raqami</label><input type="tel" id="regPhone" required class="inp" placeholder="+998 90 123 45 67" autocomplete="tel"></div>
+        <div><label class="lbl">Parol (kamida 6 ta belgi)</label><input type="password" id="regPassword" required minlength="6" class="inp" autocomplete="new-password"></div>
+        <div><label class="lbl">Parolni takrorlang</label><input type="password" id="regPassword2" required minlength="6" class="inp" autocomplete="new-password"></div>
+        <p id="registerError" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md transition cursor-pointer disabled:opacity-60">Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mening buyurtmalarim -->
+  <div id="myOrdersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="px-6 py-5 bg-white border-b border-stone-200 flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-bold text-slate-900">Mening buyurtmalarim</h3>
+        <button onclick="closeModal('myOrdersModal')" class="p-2 rounded-xl hover:bg-stone-100 text-slate-500 cursor-pointer">✕</button>
+      </div>
+      <div id="myOrdersContainer" class="p-6 overflow-y-auto flex-1 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Sevimlilar -->
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="px-6 py-5 bg-white border-b border-stone-200 flex items-center justify-between">
+        <div><h3 class="font-serif text-2xl font-bold text-slate-900">Sevimli kitoblar</h3><p class="text-xs text-slate-500 mt-0.5">Keyinroq o'qish va xarid qilish uchun saqlanganlar</p></div>
+        <button onclick="closeModal('wishlistModal')" class="p-2 rounded-xl hover:bg-stone-100 text-slate-500 cursor-pointer">✕</button>
+      </div>
+      <div id="wishlistContainer" class="p-6 overflow-y-auto flex-1 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL (faqat admin uchun; server ham tekshiradi) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-cream w-full max-w-5xl h-[92vh] flex flex-col rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-forest text-cream flex items-center justify-between">
+        <div><span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Boshqaruv</span><h3 class="font-serif text-xl sm:text-2xl font-bold">Admin panel</h3></div>
+        <button onclick="closeModal('adminModal')" class="p-2 rounded-xl hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <div id="adminStats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 bg-white border-b border-stone-200"></div>
+      <div class="px-4 pt-3 bg-white flex gap-1 border-b border-stone-200 overflow-x-auto no-scrollbar">
+        <button id="atab-orders" onclick="switchAdminTab('orders')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0">Buyurtmalar</button>
+        <button id="atab-books" onclick="switchAdminTab('books')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0">Kitoblar</button>
+        <button id="atab-add" onclick="switchAdminTab('add')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0">+ Kitob qo'shish</button>
+        <button id="atab-cards" onclick="switchAdminTab('cards')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0">💳 To'lov kartalari</button>
+        <button id="atab-telegram" onclick="switchAdminTab('telegram')" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0">✈ Telegram</button>
+      </div>
+      <div id="adminBody" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <script>
+  // =========================================================================
+  // 1. MA'LUMOTLAR VA HOLAT
+  // =========================================================================
+  const COVER_THEMES = {
+    emerald:  { bg: '#1B4332', bg2: '#0F291E', accent: '#E9C46A', text: '#FAF8F5', muted: '#A7F3D0', label: "Zumrad yashil" },
+    burgundy: { bg: '#6B1D2A', bg2: '#421018', accent: '#F4D35E', text: '#FFF8F0', muted: '#FECDD3', label: "To'q qizil" },
+    navy:     { bg: '#1B365D', bg2: '#0F1F38', accent: '#F59E0B', text: '#F8FAFC', muted: '#BFDBFE', label: "To'q ko'k" },
+    amber:    { bg: '#8C3B10', bg2: '#542106', accent: '#FDE68A', text: '#FFFBEB', muted: '#FDE68A', label: "Qahrabo" },
+    plum:     { bg: '#4A2040', bg2: '#2B1025', accent: '#F3C677', text: '#FDF4FF', muted: '#F5D0FE', label: "Binafsha" },
+    charcoal: { bg: '#23272E', bg2: '#111317', accent: '#EF4444', text: '#F8FAFC', muted: '#CBD5E1', label: "Qora-kulrang" },
+    teal:     { bg: '#115E59', bg2: '#0A3B38', accent: '#FCD34D', text: '#F0FDFA', muted: '#99F6E4', label: "Firuza" },
+    ochre:    { bg: '#B45309', bg2: '#78350F', accent: '#FEF3C7', text: '#FFFBEB', muted: '#FDE68A', label: "Oxra" },
+    slate:    { bg: '#334155', bg2: '#1E293B', accent: '#38BDF8', text: '#F8FAFC', muted: '#BAE6FD', label: "Kulrang-ko'k" },
+    crimson:  { bg: '#991B1B', bg2: '#5F0F0F', accent: '#FDE047', text: '#FEF2F2', muted: '#FECACA', label: "Qirmizi" },
+    indigo:   { bg: '#312E81', bg2: '#1E1B4B', accent: '#FBBF24', text: '#EEF2FF', muted: '#C7D2FE', label: "Indigo" },
+    sage:     { bg: '#3F6212', bg2: '#253B09', accent: '#FEF08A', text: '#F7FEE7', muted: '#D9F99D', label: "Zaytun" },
+  };
+  const CATEGORIES = ["Barchasi", "O'zbek adabiyoti", "Jahon adabiyoti", "Biznes va rivojlanish", "Psixologiya", "Bolalar adabiyoti"];
+  const STATUS_META = {
+    yangi:         { label: 'Yangi',          cls: 'bg-amber-100 text-amber-800' },
+    tasdiqlandi:   { label: 'Tasdiqlandi',    cls: 'bg-sky-100 text-sky-800' },
+    yetkazilmoqda: { label: 'Yetkazilmoqda',  cls: 'bg-indigo-100 text-indigo-800' },
+    yetkazildi:    { label: 'Yetkazildi',     cls: 'bg-emerald-100 text-emerald-800' },
+    bekor:         { label: 'Bekor qilindi',  cls: 'bg-rose-100 text-rose-800' },
+  };
+  const PAY_META = {
+    kutilmoqda: { label: "To'lov kutilmoqda", cls: 'bg-amber-100 text-amber-800' },
+    tolandi:    { label: "To'langan",         cls: 'bg-emerald-100 text-emerald-800' },
+  };
+  const FREE_DELIVERY_THRESHOLD = 150000;
+  const STANDARD_DELIVERY_FEE = 20000;
+
+  const state = {
+    user: null, books: [], cart: [], wishlist: [],
+    activeCategory: "Barchasi", searchQuery: "", onlyBestsellers: false,
+    cards: [], promoApplied: false, adminTab: 'orders', adminOrders: [], lastOrderId: null, pollTimer: null, newOrders: 0
+  };
+
+  // Savat va sevimlilar brauzerda saqlanadi (buyurtma serverga yuboriladi)
+  function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  const saveLocal = () => { lsSet('mutolaa_cart_v2', state.cart); lsSet('mutolaa_wishlist_v2', state.wishlist); };
+
+  async function api(path, { method = 'GET', body } = {}) {
+    let res;
+    try {
+      res = await fetch('/api' + path, {
+        method, credentials: 'same-origin',
+        headers: body ? { 'Content-Type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (_) { throw new Error("Server bilan aloqa yo'q. Internetni tekshiring."); }
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) { const e = new Error(data.error || 'Xatolik yuz berdi'); e.status = res.status; throw e; }
+    return data;
+  }
+
+  // =========================================================================
+  // 2. YORDAMCHI FUNKSIYALAR
+  // =========================================================================
+  const formatPrice = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  const escapeHtml = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const fmtDate = iso => new Date(iso).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const isAdmin = () => state.user && state.user.role === 'admin';
+
+  function showToast(message, type = 'success') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    const styles = { success: 'bg-forest text-cream', info: 'bg-slate-900 text-white', warning: 'bg-amberGold text-white', error: 'bg-rose-600 text-white' }[type] || 'bg-forest text-cream';
+    t.className = `pointer-events-auto toast-enter flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium ${styles}`;
+    t.innerHTML = `<span>${{ success: '✓', warning: '!', error: '✕', info: 'ℹ' }[type] || '✓'}</span><span>${escapeHtml(message)}</span>`;
+    c.appendChild(t);
+    setTimeout(() => { t.style.transition = 'all .25s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 260); }, 3500);
+  }
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.08;
+      o.start(); o.stop(ctx.currentTime + 0.25);
+    } catch (_) {}
+  }
+
+  function copyPromoCode() {
+    if (navigator.clipboard) navigator.clipboard.writeText('KITOB10').then(() => showToast('KITOB10 promokodi nusxalandi!'), () => showToast('Promokod: KITOB10', 'info'));
+    else showToast('Promokod: KITOB10', 'info');
+  }
+
+  function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); document.body.style.overflow = 'hidden'; }
+  function closeModal(id) {
+    const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex');
+    if (!document.querySelector('.fixed.flex[id$="Modal"]')) document.body.style.overflow = '';
+  }
+
+  // =========================================================================
+  // 3. KITOB MUQOVASI GENERATORI
+  // =========================================================================
+  function generateBookCoverHTML(book, size = 'md') {
+    const th = COVER_THEMES[book.theme] || COVER_THEMES.emerald;
+    const A = th.accent;
+    const patterns = {
+      ornament: `<rect x="16" y="14" width="168" height="252" rx="4" fill="none" stroke="${A}" stroke-width="1.5"/><rect x="22" y="20" width="156" height="240" rx="2" fill="none" stroke="${A}" stroke-width=".7" stroke-dasharray="4 3"/><circle cx="100" cy="185" r="28" fill="none" stroke="${A}" stroke-width="1.2"/><path d="M100 152 L106 179 L133 185 L106 191 L100 218 L94 191 L67 185 L94 179 Z" fill="${A}" opacity=".5"/>`,
+      waves: `<path d="M0 190 Q50 165 100 190 T200 190 L200 280 L0 280 Z" fill="${A}"/><path d="M0 215 Q50 195 100 215 T200 215 L200 280 L0 280 Z" fill="${th.text}" opacity=".25"/><circle cx="148" cy="54" r="18" fill="${A}" opacity=".6"/>`,
+      rays: `<circle cx="100" cy="195" r="55" fill="none" stroke="${A}" stroke-width="1.5"/><circle cx="100" cy="195" r="35" fill="none" stroke="${A}"/><line x1="20" y1="195" x2="180" y2="195" stroke="${A}" stroke-width=".8"/><line x1="100" y1="120" x2="100" y2="260" stroke="${A}" stroke-width=".8"/>`,
+      sun: `<circle cx="100" cy="185" r="36" fill="${A}" opacity=".45"/><circle cx="100" cy="185" r="52" fill="none" stroke="${A}" stroke-dasharray="3 4"/><path d="M25 235 Q100 205 175 235" fill="none" stroke="${A}" stroke-width="1.5"/>`,
+      minimal: `<circle cx="145" cy="195" r="46" fill="none" stroke="${A}" stroke-width="2"/><circle cx="145" cy="195" r="22" fill="${A}" opacity=".5"/><line x1="24" y1="128" x2="88" y2="128" stroke="${A}" stroke-width="3"/>`,
+      frame: `<rect x="20" y="20" width="160" height="240" fill="none" stroke="${A}" stroke-width="1.5"/><line x1="45" y1="175" x2="155" y2="175" stroke="${A}"/><circle cx="100" cy="205" r="14" fill="none" stroke="${A}" stroke-width="1.5"/>`
+    };
+    const svg = `<svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 200 280" preserveAspectRatio="none">${patterns[book.pattern] || patterns.ornament}</svg>`;
+    const S = {
+      sm:   { w: 'w-14 h-20 p-1.5', t: 'text-[8px] leading-tight', a: 'hidden', b: 'hidden' },
+      md:   { w: 'w-full aspect-[2/3] p-5 pl-7', t: 'text-lg sm:text-xl leading-snug', a: 'text-[11px]', b: 'text-[9px]' },
+      lg:   { w: 'w-full max-w-[240px] aspect-[2/3] p-6 pl-8 mx-auto', t: 'text-2xl leading-snug', a: 'text-xs', b: 'text-[10px]' },
+      hero: { w: 'w-32 sm:w-40 aspect-[2/3] p-3.5 sm:p-4 pl-5 sm:pl-6', t: 'text-sm sm:text-base leading-tight', a: 'text-[9px] sm:text-[10px]', b: 'text-[8px]' }
+    }[size];
+    return `<div class="book-cover-3d select-none flex flex-col justify-between ${S.w}" style="background:linear-gradient(155deg,${th.bg} 0%,${th.bg2} 100%);color:${th.text}">
+      ${svg}
+      <div class="relative z-10"><p class="${S.a} uppercase tracking-[0.14em] font-medium truncate opacity-85" style="color:${th.muted}">${escapeHtml(book.author)}</p>
+      <h4 class="font-serif font-bold mt-1.5 ${S.t} break-words">${escapeHtml(book.title)}</h4></div>
+      <div class="relative z-10 flex items-center justify-between border-t border-white/15 pt-2"><span class="${S.b} uppercase tracking-widest opacity-75 font-semibold" style="color:${A}">Mutolaa</span><span class="${S.b} opacity-60">✦</span></div></div>`;
+  }
+
+  // =========================================================================
+  // 4. AUTENTIFIKATSIYA
+  // =========================================================================
+  function renderAuthArea() {
+    const el = document.getElementById('authArea');
+    if (!state.user) {
+      el.innerHTML = `<button onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-forest/30 text-forest hover:bg-forest hover:text-cream text-xs sm:text-sm font-semibold transition cursor-pointer">Kirish</button>`;
+      return;
+    }
+    const u = state.user;
+    const adminBadge = isAdmin() ? `<span class="px-1.5 py-0.5 rounded bg-amberGold text-white text-[9px] font-bold uppercase">Admin</span>` : '';
+    el.innerHTML = `
+      <button onclick="toggleUserMenu(event)" class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-forest/40 transition cursor-pointer">
+        <span class="w-8 h-8 rounded-lg bg-forest text-cream font-serif font-bold flex items-center justify-center">${escapeHtml(u.name.charAt(0).toUpperCase())}</span>
+        <span class="hidden sm:block text-sm font-semibold text-slate-800 max-w-[100px] truncate">${escapeHtml(u.name)}</span>
+        ${adminBadge}
+        ${isAdmin() ? `<span id="adminNewDot" class="${state.newOrders > 0 ? '' : 'hidden'} min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">${state.newOrders}</span>` : ''}
+      </button>
+      <div id="userMenu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-stone-200 p-2 z-50">
+        <div class="px-3 py-2.5 border-b border-stone-100 mb-1"><p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(u.name)}</p><p class="text-xs text-slate-500">${escapeHtml(u.phone)}</p></div>
+        ${isAdmin() ? `<button onclick="openAdminPanel()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-amberGold-dark hover:bg-amberGold/10 cursor-pointer">⚙ Admin panel</button>` : ''}
+        <button onclick="openMyOrders()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-stone-100 cursor-pointer">📦 Mening buyurtmalarim</button>
+        <button onclick="handleLogout()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">Chiqish</button>
+      </div>`;
+  }
+  function toggleUserMenu(e) { e.stopPropagation(); document.getElementById('userMenu').classList.toggle('hidden'); }
+  document.addEventListener('click', () => { const m = document.getElementById('userMenu'); if (m) m.classList.add('hidden'); });
+
+  function openAuthModal(tab = 'login', subtitle) {
+    switchAuthTab(tab);
+    if (subtitle) document.getElementById('authSubtitle').textContent = subtitle;
+    openModal('authModal');
+  }
+  function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLogin').className = 'py-2 rounded-lg text-sm font-semibold cursor-pointer ' + (isLogin ? 'bg-white text-forest shadow-sm' : 'text-slate-600');
+    document.getElementById('tabRegister').className = 'py-2 rounded-lg text-sm font-semibold cursor-pointer ' + (!isLogin ? 'bg-white text-forest shadow-sm' : 'text-slate-600');
+    document.getElementById('authTitle').textContent = isLogin ? 'Xush kelibsiz' : 'Yangi hisob yaratish';
+    document.getElementById('authSubtitle').textContent = isLogin ? 'Buyurtma berish uchun hisobingizga kiring' : "Bir daqiqada ro'yxatdan o'ting";
+    ['loginError', 'registerError'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  }
+  function showAuthError(id, msg) { const e = document.getElementById(id); e.textContent = msg; e.classList.remove('hidden'); }
+
+  async function afterAuth(user) {
+    state.user = user;
+    closeModal('authModal');
+    renderAuthArea();
+    startAdminPolling();
+    renderCatalog();
+    showToast(`Xush kelibsiz, ${user.name}!`);
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    try {
+      const { user } = await api('/auth/login', { method: 'POST', body: { phone: loginPhone.value, password: loginPassword.value } });
+      loginPassword.value = '';
+      await afterAuth(user);
+    } catch (err) { showAuthError('loginError', err.message); }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    if (regPassword.value !== regPassword2.value) return showAuthError('registerError', 'Parollar bir xil emas');
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    try {
+      const { user } = await api('/auth/register', { method: 'POST', body: { name: regName.value, phone: regPhone.value, password: regPassword.value } });
+      regPassword.value = regPassword2.value = '';
+      await afterAuth(user);
+    } catch (err) { showAuthError('registerError', err.message); }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  async function handleLogout() {
+    try { await api('/auth/logout', { method: 'POST' }); } catch (_) {}
+    state.user = null; state.newOrders = 0; state.lastOrderId = null;
+    stopAdminPolling();
+    ['adminModal', 'myOrdersModal'].forEach(closeModal);
+    renderAuthArea(); renderCatalog();
+    showToast('Tizimdan chiqdingiz', 'info');
+  }
+
+  // =========================================================================
+  // 5. KATALOG
+  // =========================================================================
+  function renderHeroShowcase() {
+    const c = document.getElementById('heroShowcase');
+    const picks = [...state.books].sort((a, b) => b.reviews - a.reviews).slice(0, 3);
+    const cls = ['animate-float-1 -rotate-3 translate-y-4', 'animate-float-2 z-20 scale-110', 'animate-float-3 rotate-3 translate-y-4'];
+    const order = picks.length === 3 ? [picks[1], picks[0], picks[2]] : picks;
+    c.innerHTML = order.map((b, i) => `<div onclick="openBookDetail(${b.id})" class="cursor-pointer transition-transform hover:scale-105 ${cls[i]}">${generateBookCoverHTML(b, 'hero')}</div>`).join('');
+  }
+
+  function renderCategoryPills() {
+    document.getElementById('categoryPills').innerHTML = CATEGORIES.map(cat => `
+      <button data-c="${escapeHtml(cat)}" onclick="setCategory(this.dataset.c)" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${state.activeCategory === cat ? 'bg-forest text-cream shadow-sm' : 'bg-white text-slate-600 border border-stone-200 hover:border-forest/40 hover:text-forest'}">${escapeHtml(cat)}</button>`).join('');
+  }
+  function setCategory(c) { state.activeCategory = c; renderCategoryPills(); renderCatalog(); }
+  function toggleBestsellerFilter() { state.onlyBestsellers = !state.onlyBestsellers; updateBestsellerBtnUI(); renderCatalog(); }
+  function filterByBestsellers() { state.onlyBestsellers = true; state.activeCategory = "Barchasi"; updateBestsellerBtnUI(); renderCategoryPills(); renderCatalog(); }
+  function updateBestsellerBtnUI() {
+    document.getElementById('bestsellerOnlyBtn').className = 'px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer ' +
+      (state.onlyBestsellers ? 'border-amberGold bg-amberGold/15 text-amberGold-dark font-semibold' : 'border-stone-200 bg-white text-slate-700 font-medium');
+  }
+  function resetAllFilters() {
+    state.activeCategory = "Barchasi"; state.searchQuery = ""; state.onlyBestsellers = false;
+    desktopSearchInput.value = mobileSearchInput.value = ""; sortSelect.value = "popular";
+    updateBestsellerBtnUI(); renderCategoryPills(); renderCatalog();
+  }
+
+  function renderCatalog() {
+    const grid = document.getElementById('booksGrid'), empty = document.getElementById('emptyState');
+    const q = state.searchQuery.trim().toLowerCase();
+    const sort = document.getElementById('sortSelect').value;
+    let list = state.books.filter(b =>
+      (state.activeCategory === "Barchasi" || b.category === state.activeCategory) &&
+      (!state.onlyBestsellers || b.isBestseller) &&
+      (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)));
+    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+    else list.sort((a, b) => (b.isBestseller - a.isBestseller) || b.reviews - a.reviews);
+
+    document.getElementById('resultsCount').textContent = `${list.length} ta kitob topildi`;
+    if (!list.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+    empty.classList.add('hidden');
+
+    grid.innerHTML = list.map(b => {
+      const wished = state.wishlist.includes(b.id);
+      const disc = b.oldPrice ? Math.round((b.oldPrice - b.price) / b.oldPrice * 100) : 0;
+      return `
+      <article class="group bg-white rounded-2xl border border-stone-200/80 p-4 flex flex-col shadow-soft hover:shadow-lg transition-all duration-300">
+        <div class="relative bg-creamDark/60 rounded-xl p-5 mb-4 flex items-center justify-center">
+          ${b.badge ? `<span class="absolute top-2.5 left-2.5 z-30 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm ${disc > 0 ? 'bg-rose-600' : 'bg-amberGold'} text-white">${disc > 0 ? '-' + disc + '%' : escapeHtml(b.badge)}</span>` : ''}
+          <button onclick="toggleWishlist(${b.id})" class="absolute top-2.5 right-2.5 z-30 w-9 h-9 rounded-full bg-white/95 shadow-sm flex items-center justify-center active:scale-90 cursor-pointer ${wished ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}" aria-label="Sevimlilar">
+            <svg class="w-4 h-4" fill="${wished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+          </button>
+          <div onclick="openBookDetail(${b.id})" class="w-36 sm:w-40 cursor-pointer">${generateBookCoverHTML(b, 'md')}</div>
+        </div>
+        <div class="flex-1 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-semibold text-forest/80 bg-forest/5 px-2 py-0.5 rounded-md truncate">${escapeHtml(b.category)}</span>
+            <span class="text-xs font-semibold text-slate-700 shrink-0"><span class="text-amberGold">★</span> ${Number(b.rating).toFixed(1)}</span>
+          </div>
+          <h3 onclick="openBookDetail(${b.id})" class="font-serif text-lg font-bold text-slate-900 group-hover:text-forest transition-colors cursor-pointer truncate mt-1">${escapeHtml(b.title)}</h3>
+          <p class="text-xs text-slate-500 mb-4 truncate">${escapeHtml(b.author)}</p>
+          <div class="mt-auto pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div>${b.oldPrice ? `<p class="text-[11px] text-slate-400 line-through leading-none mb-0.5">${formatPrice(b.oldPrice)}</p>` : ''}<p class="font-bold text-base text-slate-900">${formatPrice(b.price)}</p></div>
+            <button onclick="addToCart(${b.id})" class="px-3.5 py-2.5 rounded-xl bg-forest hover:bg-forest-dark text-cream text-xs font-semibold transition-all active:scale-95 cursor-pointer">+ Savatga</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function openBookDetail(id) {
+    const b = state.books.find(x => x.id === id); if (!b) return;
+    const wished = state.wishlist.includes(b.id);
+    document.getElementById('bookDetailContent').innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+        <div class="md:col-span-5 bg-creamDark/70 rounded-2xl p-6 flex items-center justify-center">${generateBookCoverHTML(b, 'lg')}</div>
+        <div class="md:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-forest/10 text-forest text-xs font-semibold">${escapeHtml(b.category)}</span>
+            ${b.badge ? `<span class="px-2.5 py-1 rounded-lg bg-amberGold/15 text-amberGold-dark text-xs font-semibold">${escapeHtml(b.badge)}</span>` : ''}
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">${escapeHtml(b.title)}</h2>
+          <p class="text-slate-600 font-medium mt-1">${escapeHtml(b.author)}</p>
+          <div class="flex items-center gap-2 mt-3 text-sm"><span class="text-amberGold">★★★★★</span><span class="font-bold text-slate-800">${Number(b.rating).toFixed(1)}</span><span class="text-slate-400">(${b.reviews} ta fikr)</span></div>
+          <p class="text-sm text-slate-600 leading-relaxed mt-4">${escapeHtml(b.description)}</p>
+          <div class="grid grid-cols-3 gap-2.5 mt-5 p-3.5 rounded-2xl bg-white border border-stone-200/80 text-xs">
+            <div><p class="text-slate-400">Sahifalar</p><p class="font-semibold text-slate-800 mt-0.5">${b.pages} bet</p></div>
+            <div><p class="text-slate-400">Muqova</p><p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(b.coverType)}</p></div>
+            <div><p class="text-slate-400">Nashriyot</p><p class="font-semibold text-slate-800 mt-0.5 truncate">${escapeHtml(b.publisher || 'Mutolaa Nashr')}</p></div>
+          </div>
+          <div class="mt-6 pt-5 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
+            <div>${b.oldPrice ? `<p class="text-xs text-slate-400 line-through">${formatPrice(b.oldPrice)}</p>` : ''}<p class="font-serif text-2xl font-bold text-forest">${formatPrice(b.price)}</p></div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="toggleWishlist(${b.id}); openBookDetail(${b.id});" class="p-3 rounded-xl border cursor-pointer ${wished ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-white border-stone-200 text-slate-600 hover:text-rose-500'}" title="Sevimlilar">${wished ? '♥' : '♡'}</button>
+              <button onclick="addToCart(${b.id}); closeModal('bookDetailModal');" class="px-6 py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold text-sm shadow-md cursor-pointer">Savatga qo'shish</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    openModal('bookDetailModal');
+  }
+
+  // =========================================================================
+  // 6. SEVIMLILAR
+  // =========================================================================
+  function toggleWishlist(id) {
+    const i = state.wishlist.indexOf(id), b = state.books.find(x => x.id === id);
+    if (i === -1) { state.wishlist.push(id); if (b) showToast(`"${b.title}" sevimlilarga qo'shildi`); }
+    else { state.wishlist.splice(i, 1); if (b) showToast(`"${b.title}" sevimlilardan olib tashlandi`, 'info'); }
+    saveLocal(); updateBadges(); renderCatalog();
+  }
+  function openWishlistModal() {
+    const list = state.books.filter(b => state.wishlist.includes(b.id));
+    document.getElementById('wishlistContainer').innerHTML = !list.length
+      ? `<div class="text-center py-12"><p class="text-4xl mb-3">♡</p><h4 class="font-serif text-lg font-bold text-slate-900">Sevimlilar ro'yxati bo'sh</h4><p class="text-sm text-slate-500 mt-1">Yoqtirgan kitoblaringizdagi yurakcha belgisini bosing.</p></div>`
+      : list.map(b => `
+        <div class="flex items-center gap-4 p-3.5 bg-white rounded-2xl border border-stone-200/80">
+          <div class="shrink-0 cursor-pointer" onclick="closeModal('wishlistModal'); openBookDetail(${b.id});">${generateBookCoverHTML(b, 'sm')}</div>
+          <div class="flex-1 min-w-0"><h4 class="font-serif font-bold text-slate-900 truncate">${escapeHtml(b.title)}</h4><p class="text-xs text-slate-500 truncate">${escapeHtml(b.author)}</p><p class="text-sm font-bold text-forest mt-1">${formatPrice(b.price)}</p></div>
+          <button onclick="addToCart(${b.id})" class="px-3 py-2 rounded-xl bg-forest text-cream text-xs font-semibold hover:bg-forest-dark cursor-pointer">Savatga</button>
+          <button onclick="toggleWishlist(${b.id}); openWishlistModal();" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 cursor-pointer">✕</button>
+        </div>`).join('');
+    openModal('wishlistModal');
+  }
+
+  // =========================================================================
+  // 7. SAVAT
+  // =========================================================================
+  function addToCart(id) {
+    const b = state.books.find(x => x.id === id); if (!b) return;
+    const ex = state.cart.find(i => i.bookId === id);
+    if (ex) ex.qty = Math.min(50, ex.qty + 1); else state.cart.push({ bookId: id, qty: 1 });
+    saveLocal(); updateBadges(); renderCart(); showToast(`"${b.title}" savatga qo'shildi`);
+  }
+  function updateCartQty(id, d) {
+    const it = state.cart.find(i => i.bookId === id); if (!it) return;
+    it.qty = Math.min(50, it.qty + d);
+    if (it.qty <= 0) state.cart = state.cart.filter(i => i.bookId !== id);
+    saveLocal(); updateBadges(); renderCart();
+  }
+  function removeFromCart(id) { state.cart = state.cart.filter(i => i.bookId !== id); saveLocal(); updateBadges(); renderCart(); }
+
+  function calculateCartTotals() {
+    let subtotal = 0;
+    state.cart.forEach(it => { const b = state.books.find(x => x.id === it.bookId); if (b) subtotal += b.price * it.qty; });
+    const discount = state.promoApplied ? Math.round(subtotal * 0.10) : 0;
+    const after = subtotal - discount;
+    const delivery = subtotal === 0 ? 0 : (after >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE);
+    return { subtotal, discount, delivery, afterDiscount: after, total: after + delivery };
+  }
+
+  function applyPromoCode() {
+    const fb = document.getElementById('promoFeedback');
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+    if (code === 'KITOB10') { state.promoApplied = true; fb.textContent = "✓ KITOB10 qo'llandi — 10% chegirma berildi!"; fb.classList.add('text-emerald-700', 'font-medium'); showToast("10% chegirma qo'llandi!"); }
+    else { state.promoApplied = false; fb.textContent = "Noto'g'ri promokod. Sinab ko'ring: KITOB10"; fb.classList.add('text-rose-600'); }
+    renderCart();
+  }
+
+  function renderCart() {
+    state.cart = state.cart.filter(i => state.books.some(b => b.id === i.bookId));
+    const box = document.getElementById('cartItemsContainer'), footer = document.getElementById('cartFooter'), banner = document.getElementById('freeDeliveryBanner');
+    document.getElementById('cartDrawerCount').textContent = `${state.cart.reduce((s, i) => s + i.qty, 0)} ta`;
+    if (!state.cart.length) {
+      banner.classList.add('hidden'); footer.classList.add('hidden');
+      box.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-14"><h4 class="font-serif text-xl font-bold text-slate-900">Savatchangiz bo'sh</h4><p class="text-sm text-slate-500 mt-1.5 max-w-xs">Katalogdan o'zingizga yoqqan kitoblarni tanlab savatga qo'shing.</p><button onclick="closeCartDrawer()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold hover:bg-forest-dark cursor-pointer">Katalogga o'tish</button></div>`;
+      return;
+    }
+    banner.classList.remove('hidden'); footer.classList.remove('hidden');
+    const t = calculateCartTotals();
+    if (t.afterDiscount >= FREE_DELIVERY_THRESHOLD) banner.innerHTML = `<div class="font-semibold text-emerald-800">🎉 Tabriklaymiz! Sizga <strong>BEPUL yetkazib berish</strong> taqdim etildi.</div>`;
+    else { const pct = Math.round(t.afterDiscount / FREE_DELIVERY_THRESHOLD * 100);
+      banner.innerHTML = `<div class="flex items-center justify-between mb-1.5"><span>Bepul yetkazib berishgacha: <strong>${formatPrice(FREE_DELIVERY_THRESHOLD - t.afterDiscount)}</strong></span><span class="font-bold">${pct}%</span></div><div class="w-full h-1.5 bg-emerald-200/70 rounded-full overflow-hidden"><div class="h-full bg-forest rounded-full transition-all" style="width:${pct}%"></div></div>`; }
+
+    box.innerHTML = state.cart.map(it => { const b = state.books.find(x => x.id === it.bookId);
+      return `<div class="flex items-center gap-3.5 p-3.5 bg-white rounded-2xl border border-stone-200/80">
+        <div class="shrink-0">${generateBookCoverHTML(b, 'sm')}</div>
+        <div class="flex-1 min-w-0"><h4 class="font-serif font-bold text-sm text-slate-900 truncate">${escapeHtml(b.title)}</h4><p class="text-xs text-slate-500 truncate">${escapeHtml(b.author)}</p><p class="text-sm font-bold text-forest mt-1">${formatPrice(b.price * it.qty)}</p></div>
+        <div class="flex flex-col items-end gap-2">
+          <button onclick="removeFromCart(${b.id})" class="text-slate-400 hover:text-rose-500 text-xs cursor-pointer">O'chirish</button>
+          <div class="flex items-center border border-stone-200 rounded-lg overflow-hidden bg-cream">
+            <button onclick="updateCartQty(${b.id}, -1)" class="w-7 h-7 font-bold hover:bg-stone-200 cursor-pointer">−</button>
+            <span class="w-7 text-center text-xs font-bold">${it.qty}</span>
+            <button onclick="updateCartQty(${b.id}, 1)" class="w-7 h-7 font-bold hover:bg-stone-200 cursor-pointer">+</button>
+          </div></div></div>`; }).join('');
+
+    cartSubtotal.textContent = formatPrice(t.subtotal);
+    const dr = document.getElementById('cartDiscountRow');
+    dr.classList.toggle('hidden', !t.discount); dr.classList.toggle('flex', !!t.discount);
+    cartDiscount.textContent = '-' + formatPrice(t.discount);
+    cartDelivery.textContent = t.delivery === 0 ? 'Bepul' : formatPrice(t.delivery);
+    cartTotal.textContent = formatPrice(t.total);
+  }
+  function openCartDrawer() { renderCart(); cartDrawerOverlay.classList.remove('hidden'); cartDrawer.classList.remove('translate-x-full'); document.body.style.overflow = 'hidden'; }
+  function closeCartDrawer() { cartDrawerOverlay.classList.add('hidden'); cartDrawer.classList.add('translate-x-full'); document.body.style.overflow = ''; }
+
+  // =========================================================================
+  // 8. BUYURTMA BERISH (faqat tizimga kirgan foydalanuvchi)
+  // =========================================================================
+  function openCheckoutModal() {
+    if (!state.cart.length) return;
+    if (!state.user) {
+      closeCartDrawer();
+      openAuthModal('login', 'Buyurtma berish uchun tizimga kiring yoki ro\'yxatdan o\'ting');
+      showToast('Avval tizimga kiring', 'warning');
+      return;
+    }
+    closeCartDrawer();
+    custName.value = state.user.name; custPhone.value = state.user.phone;
+    checkoutTotalAmount.textContent = formatPrice(calculateCartTotals().total);
+    document.querySelector('input[name="paymentMethod"][value="Karta"]').checked = true;
+    renderCardPayBox();
+    loadPayCards().then(renderCardPayBox);
+    checkoutFormView.classList.remove('hidden'); checkoutSuccessView.classList.add('hidden');
+    openModal('checkoutModal');
+  }
+
+  async function loadPayCards() {
+    try { state.cards = (await api('/payment-cards')).cards; } catch (_) { state.cards = []; }
+  }
+  function copyText(text, msg) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast(msg), () => showToast(text, 'info'));
+    else showToast(text, 'info');
+  }
+  function renderPayCardInfo() {
+    const sel = document.getElementById('payCardSelect');
+    const card = state.cards.find(c => String(c.id) === (sel ? sel.value : String(state.cards[0].id))) || state.cards[0];
+    document.getElementById('payCardInfo').innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <p class="font-mono text-lg font-bold tracking-wider text-slate-900">${escapeHtml(card.number)}</p>
+        <button type="button" onclick="copyText('${card.number.replace(/\s/g, '')}', 'Karta raqami nusxalandi')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold cursor-pointer">Nusxalash</button>
+      </div>
+      <p class="text-xs text-slate-600 mt-1">${escapeHtml(card.holder)}${card.bank ? ' · ' + escapeHtml(card.bank) : ''}</p>`;
+  }
+  function renderCardPayBox() {
+    const box = document.getElementById('cardPayBox'); if (!box) return;
+    const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+    if (method !== 'Karta') { box.innerHTML = `<p class="text-xs text-slate-500">Buyurtma yetkazib berilganda naqd pul bilan to'laysiz.</p>`; return; }
+    if (!state.cards.length) { box.innerHTML = `<p class="text-xs text-rose-600 font-medium">Karta orqali to'lov hozircha mavjud emas. Iltimos, "Naqd pul"ni tanlang.</p>`; return; }
+    const select = state.cards.length > 1
+      ? `<select id="payCardSelect" onchange="renderPayCardInfo()" class="inp mb-3">${state.cards.map(c => `<option value="${c.id}">${escapeHtml(c.bank || 'Karta')} — ${escapeHtml(c.number)}</option>`).join('')}</select>` : '';
+    box.innerHTML = `
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+        <p class="text-xs text-amber-900 mb-3">Buyurtmani tasdiqlagach, <b>${formatPrice(calculateCartTotals().total)}</b> ni quyidagi kartaga o'tkazing. Admin to'lovni tekshirib, buyurtmani tasdiqlaydi.</p>
+        ${select}<div id="payCardInfo"></div>
+        <input id="payerNote" maxlength="100" class="inp mt-3" placeholder="To'lovchi karta oxirgi 4 raqami yoki ism (ixtiyoriy)">
+      </div>`;
+    renderPayCardInfo();
+  }
+  function payInstructionsHTML(o) {
+    if (o.payment !== 'Karta') return `<div class="p-4 rounded-2xl bg-white border border-stone-200 text-sm text-slate-600">💵 To'lov yetkazib berilganda naqd pul bilan amalga oshiriladi.</div>`;
+    const parts = (o.cardInfo || '').split(' — ');
+    const num = parts[0] || '', rest = parts.slice(1).join(' — ');
+    return `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm">
+      <p class="font-semibold text-amber-900">${formatPrice(o.total)} ni quyidagi kartaga o'tkazing:</p>
+      <div class="flex items-center justify-between gap-3 mt-2"><p class="font-mono text-lg font-bold tracking-wider text-slate-900">${escapeHtml(num)}</p>
+        <button type="button" onclick="copyText('${escapeHtml(num.replace(/\s/g, ''))}', 'Karta raqami nusxalandi')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold cursor-pointer">Nusxalash</button></div>
+      <p class="text-xs text-slate-600 mt-1">${escapeHtml(rest)}</p>
+      <p class="text-xs text-amber-900 mt-2">To'lov izohiga <b>#${escapeHtml(o.number)}</b> raqamini yozing. Admin to'lovni tekshirib, buyurtmani tasdiqlaydi.</p></div>`;
+  }
+
+  async function submitOrder(e) {
+    e.preventDefault();
+    const btn = document.getElementById('orderSubmitBtn'); btn.disabled = true; btn.textContent = 'Yuborilmoqda...';
+    try {
+      const { order } = await api('/orders', { method: 'POST', body: {
+        name: custName.value, phone: custPhone.value, region: custRegion.value, address: custAddress.value,
+        payment: document.querySelector('input[name="paymentMethod"]:checked').value,
+        payerNote: (document.getElementById('payerNote') || {}).value || '',
+        cardId: (document.getElementById('payCardSelect') || {}).value || (state.cards[0] || {}).id,
+        promo: state.promoApplied ? 'KITOB10' : '',
+        items: state.cart.map(i => ({ bookId: i.bookId, qty: i.qty }))
+      } });
+      orderNumberBadge.textContent = 'Buyurtma #' + order.number;
+      orderPayInstructions.innerHTML = payInstructionsHTML(order);
+      orderSummaryBox.innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Mijoz:</span><span class="font-semibold">${escapeHtml(order.name)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Telefon:</span><span class="font-semibold">${escapeHtml(order.phone)}</span></div>
+        <div class="flex justify-between gap-4"><span class="text-slate-500">Manzil:</span><span class="font-semibold text-right">${escapeHtml(order.region)}, ${escapeHtml(order.address)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">To'lov:</span><span class="font-semibold">${escapeHtml(order.payment)}</span></div>
+        <div class="flex justify-between pt-2 border-t border-stone-100"><span class="font-semibold">Jami:</span><span class="font-bold text-forest">${formatPrice(order.total)}</span></div>`;
+      state.cart = []; state.promoApplied = false; promoInput.value = ''; promoFeedback.classList.add('hidden');
+      custAddress.value = ''; saveLocal(); updateBadges(); renderCart();
+      checkoutFormView.classList.add('hidden'); checkoutSuccessView.classList.remove('hidden');
+    } catch (err) {
+      if (err.status === 401) { state.user = null; renderAuthArea(); closeModal('checkoutModal'); openAuthModal('login', 'Sessiya tugagan. Qayta kiring'); }
+      showToast(err.message, 'error');
+    } finally { btn.disabled = false; btn.textContent = 'Buyurtmani tasdiqlash'; }
+  }
+
+  async function openMyOrders() {
+    const box = document.getElementById('myOrdersContainer');
+    box.innerHTML = '<p class="text-center text-sm text-slate-500 py-10">Yuklanmoqda...</p>';
+    openModal('myOrdersModal');
+    try {
+      const { orders } = await api('/orders/my');
+      box.innerHTML = !orders.length
+        ? `<div class="text-center py-12"><h4 class="font-serif text-lg font-bold text-slate-900">Hali buyurtmalar yo'q</h4><p class="text-sm text-slate-500 mt-1">Birinchi buyurtmangizni bering!</p></div>`
+        : orders.map(o => `
+          <div class="bg-white rounded-2xl border border-stone-200/80 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2"><div><p class="font-bold text-slate-900">#${escapeHtml(o.number)}</p><p class="text-xs text-slate-500">${fmtDate(o.createdAt)}</p></div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${STATUS_META[o.status].cls}">${STATUS_META[o.status].label}</span></div>
+            <ul class="text-sm text-slate-700 space-y-0.5">${o.items.map(i => `<li>• ${escapeHtml(i.title)} × ${i.qty}</li>`).join('')}</ul>
+            ${o.payment === 'Karta' && o.paymentStatus !== 'tolandi' && o.status !== 'bekor' ? `<div class="mt-3">${payInstructionsHTML(o)}</div>` : ''}
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100 text-sm"><span class="text-slate-500">${escapeHtml(o.payment)} <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${PAY_META[o.paymentStatus].cls}">${PAY_META[o.paymentStatus].label}</span></span><span class="font-bold text-forest">${formatPrice(o.total)}</span></div>
+          </div>`).join('');
+    } catch (err) { box.innerHTML = `<p class="text-center text-sm text-rose-600 py-10">${escapeHtml(err.message)}</p>`; }
+  }
+
+  // =========================================================================
+  // 9. ADMIN PANEL
+  // =========================================================================
+  function openAdminPanel() {
+    if (!isAdmin()) return;
+    document.getElementById('userMenu')?.classList.add('hidden');
+    openModal('adminModal');
+    switchAdminTab(state.adminTab || 'orders');
+  }
+
+  async function loadAdminStats() {
+    try {
+      const s = await api('/admin/stats');
+      adminStats.innerHTML = [
+        ['Yangi buyurtmalar', s.newOrders, 'text-amberGold-dark'], ['Jami buyurtmalar', s.totalOrders, 'text-forest'],
+        ["Tushum (to'langan)", formatPrice(s.revenue), 'text-forest'], ['Mijozlar', s.users, 'text-forest'], ['Kitoblar', s.books, 'text-forest']
+      ].map(([l, v, c]) => `<div class="rounded-2xl bg-cream border border-stone-200/80 px-3 py-2.5"><p class="text-[11px] text-slate-500">${l}</p><p class="font-serif text-lg font-bold ${c} truncate">${v}</p></div>`).join('');
+    } catch (_) {}
+  }
+
+  function switchAdminTab(tab) {
+    state.adminTab = tab;
+    ['orders', 'books', 'add', 'cards', 'telegram'].forEach(t => {
+      document.getElementById('atab-' + t).className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl cursor-pointer shrink-0 ' + (t === tab ? 'bg-cream text-forest border border-b-0 border-stone-200' : 'text-slate-500 hover:text-forest');
+    });
+    loadAdminStats();
+    if (tab === 'orders') renderAdminOrders(); else if (tab === 'books') renderAdminBooks(); else if (tab === 'cards') renderAdminCards(); else if (tab === 'telegram') renderAdminTelegram(); else renderAdminAddForm();
+  }
+
+  async function renderAdminOrders() {
+    const body = document.getElementById('adminBody');
+    body.innerHTML = '<p class="text-center text-sm text-slate-500 py-10">Yuklanmoqda...</p>';
+    try {
+      const { orders } = await api('/orders');
+      state.adminOrders = orders;
+      if (orders.length) state.lastOrderId = Math.max(state.lastOrderId || 0, ...orders.map(o => o.id));
+      state.newOrders = orders.filter(o => o.status === 'yangi').length; refreshNewDot();
+      if (state.adminTab !== 'orders') return;
+      body.innerHTML = !orders.length ? '<p class="text-center text-sm text-slate-500 py-10">Hali buyurtmalar yo\'q</p>' :
+        `<div class="space-y-3">${orders.map(o => `
+        <div class="bg-white rounded-2xl border ${o.status === 'yangi' ? 'border-amberGold/60 ring-1 ring-amberGold/20' : 'border-stone-200/80'} p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><p class="font-bold text-slate-900">#${escapeHtml(o.number)} <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${STATUS_META[o.status].cls}">${STATUS_META[o.status].label}</span></p><p class="text-xs text-slate-500 mt-0.5">${fmtDate(o.createdAt)}</p></div>
+            <select onchange="changeOrderStatus(${o.id}, this.value)" class="inp !w-auto !py-2 text-xs font-semibold cursor-pointer">
+              ${Object.keys(STATUS_META).map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${STATUS_META[s].label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 mt-3 text-sm">
+            <p><span class="text-slate-500">Mijoz:</span> <strong>${escapeHtml(o.name)}</strong></p>
+            <p><span class="text-slate-500">Telefon:</span> <a class="font-semibold text-forest" href="tel:${escapeHtml(o.phone)}">${escapeHtml(o.phone)}</a></p>
+            <p class="sm:col-span-2"><span class="text-slate-500">Manzil:</span> ${escapeHtml(o.region)}, ${escapeHtml(o.address)}</p>
+            <p><span class="text-slate-500">To'lov:</span> ${escapeHtml(o.payment)} <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${PAY_META[o.paymentStatus].cls}">${PAY_META[o.paymentStatus].label}</span>
+              <button onclick="setPaymentStatus(${o.id}, '${o.paymentStatus === 'tolandi' ? 'kutilmoqda' : 'tolandi'}')" class="ml-1 text-xs font-semibold text-forest underline cursor-pointer">${o.paymentStatus === 'tolandi' ? 'Qaytarish' : "To'landi deb belgilash"}</button></p>
+            ${o.cardInfo ? `<p class="sm:col-span-2 text-xs text-slate-500">Karta: ${escapeHtml(o.cardInfo)}</p>` : ''}
+            ${o.payerNote ? `<p class="sm:col-span-2 text-xs text-slate-500">Mijoz izohi: ${escapeHtml(o.payerNote)}</p>` : ''}
+          </div>
+          <ul class="mt-3 text-sm text-slate-700 bg-cream rounded-xl p-3 space-y-0.5">${o.items.map(i => `<li class="flex justify-between gap-3"><span>${escapeHtml(i.title)} × ${i.qty}</span><span class="font-medium">${formatPrice(i.price * i.qty)}</span></li>`).join('')}</ul>
+          <div class="flex flex-wrap justify-between gap-2 mt-3 pt-3 border-t border-stone-100 text-sm">
+            <span class="text-slate-500">${o.discount ? 'Chegirma: -' + formatPrice(o.discount) + ' · ' : ''}Yetkazish: ${o.delivery ? formatPrice(o.delivery) : 'Bepul'}</span>
+            <span class="font-bold text-forest text-base">Jami: ${formatPrice(o.total)}</span>
+          </div>
+        </div>`).join('')}</div>`;
+    } catch (err) { body.innerHTML = `<p class="text-center text-sm text-rose-600 py-10">${escapeHtml(err.message)}</p>`; }
+  }
+
+  async function changeOrderStatus(id, status) {
+    try { await api(`/orders/${id}/status`, { method: 'PATCH', body: { status } }); showToast('Holat yangilandi'); renderAdminOrders(); loadAdminStats(); }
+    catch (err) { showToast(err.message, 'error'); renderAdminOrders(); }
+  }
+
+  function renderAdminBooks() {
+    document.getElementById('adminBody').innerHTML = `<div class="space-y-2.5">${state.books.map(b => `
+      <div class="flex items-center gap-4 p-3 bg-white rounded-2xl border border-stone-200/80">
+        <div class="shrink-0">${generateBookCoverHTML(b, 'sm')}</div>
+        <div class="flex-1 min-w-0"><p class="font-serif font-bold text-slate-900 truncate">${escapeHtml(b.title)}</p><p class="text-xs text-slate-500 truncate">${escapeHtml(b.author)} · ${escapeHtml(b.category)}</p><p class="text-sm font-bold text-forest mt-0.5">${formatPrice(b.price)}</p></div>
+        <button onclick="editBook(${b.id})" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-forest hover:text-forest cursor-pointer">Tahrirlash</button>
+        <button onclick="deleteBook(${b.id})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 cursor-pointer">O'chirish</button>
+      </div>`).join('')}</div>`;
+  }
+
+  async function deleteBook(id) {
+    const b = state.books.find(x => x.id === id);
+    if (!b || !confirm(`"${b.title}" kitobini o'chirishni tasdiqlaysizmi?`)) return;
+    try {
+      await api('/books/' + id, { method: 'DELETE' });
+      state.books = state.books.filter(x => x.id !== id);
+      state.cart = state.cart.filter(i => i.bookId !== id); state.wishlist = state.wishlist.filter(w => w !== id);
+      saveLocal(); updateBadges(); renderCatalog(); renderHeroShowcase(); renderAdminBooks(); loadAdminStats();
+      showToast('Kitob o\'chirildi', 'info');
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  let editingBookId = null;
+  function editBook(id) { editingBookId = id; switchAdminTab('add'); }
+
+  function renderAdminAddForm() {
+    const b = editingBookId ? state.books.find(x => x.id === editingBookId) : null;
+    const v = (k, d = '') => escapeHtml(b && b[k] != null ? b[k] : d);
+    const theme = b ? b.theme : 'emerald';
+    document.getElementById('adminBody').innerHTML = `
+      <form id="bookForm" onsubmit="saveBook(event)" class="space-y-4 max-w-2xl mx-auto">
+        <h4 class="font-serif text-xl font-bold text-slate-900">${b ? 'Kitobni tahrirlash' : 'Yangi kitob qo\'shish'}</h4>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="lbl">Kitob nomi *</label><input id="bf_title" required maxlength="150" class="inp" value="${v('title')}"></div>
+          <div><label class="lbl">Muallif *</label><input id="bf_author" required maxlength="100" class="inp" value="${v('author')}"></div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div><label class="lbl">Kategoriya *</label><select id="bf_category" class="inp">${CATEGORIES.slice(1).map(c => `<option ${b && b.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select></div>
+          <div><label class="lbl">Narxi (so'm) *</label><input id="bf_price" type="number" required min="1000" step="500" class="inp" value="${v('price')}"></div>
+          <div><label class="lbl">Eski narx (ixtiyoriy)</label><input id="bf_oldPrice" type="number" min="1000" step="500" class="inp" value="${v('oldPrice')}"></div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div><label class="lbl">Sahifalar soni *</label><input id="bf_pages" type="number" required min="1" class="inp" value="${v('pages', 250)}"></div>
+          <div><label class="lbl">Nashriyot</label><input id="bf_publisher" maxlength="100" class="inp" value="${v('publisher', 'Mutolaa Nashr')}"></div>
+          <div><label class="lbl">Muqova turi</label><select id="bf_coverType" class="inp"><option ${b && b.coverType === 'Qattiq muqova' ? 'selected' : ''}>Qattiq muqova</option><option ${b && b.coverType === 'Yumshoq muqova' ? 'selected' : ''}>Yumshoq muqova</option></select></div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="lbl">Yorliq (masalan: Yangi, Klassika)</label><input id="bf_badge" maxlength="30" class="inp" value="${v('badge', 'Yangi')}"></div>
+          <label class="flex items-center gap-2.5 mt-6 cursor-pointer"><input id="bf_isBestseller" type="checkbox" class="w-4 h-4 accent-[#1B4332]" ${b && b.isBestseller ? 'checked' : ''}><span class="text-sm font-medium text-slate-700">Bestseller sifatida belgilash</span></label>
+        </div>
+        <div><label class="lbl">Muqova rangi</label>
+          <div class="flex flex-wrap items-center gap-2" id="bf_themes">${Object.entries(COVER_THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" onclick="pickTheme('${k}')" title="${t.label}" class="w-8 h-8 rounded-full cursor-pointer ${k === theme ? 'ring-2 ring-offset-2 ring-forest' : ''}" style="background:${t.bg}"></button>`).join('')}</div>
+          <input type="hidden" id="bf_theme" value="${theme}"><input type="hidden" id="bf_pattern" value="${b ? b.pattern : ''}"></div>
+        <div><label class="lbl">Qisqacha tavsif *</label><textarea id="bf_description" required rows="4" maxlength="2000" class="inp">${v('description')}</textarea></div>
+        <div class="flex gap-3">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md cursor-pointer disabled:opacity-60">${b ? 'Saqlash' : 'Katalogga qo\'shish'}</button>
+          ${b ? `<button type="button" onclick="editingBookId=null; renderAdminAddForm();" class="px-5 py-3 rounded-xl border border-stone-300 text-sm font-semibold cursor-pointer">Bekor qilish</button>` : ''}
+        </div>
+      </form>`;
+  }
+  function pickTheme(k) {
+    document.getElementById('bf_theme').value = k;
+    document.querySelectorAll('#bf_themes button').forEach(btn => btn.classList.toggle('ring-2', btn.dataset.theme === k));
+    document.querySelectorAll('#bf_themes button').forEach(btn => { btn.classList.toggle('ring-offset-2', btn.dataset.theme === k); btn.classList.toggle('ring-forest', btn.dataset.theme === k); });
+  }
+
+  async function saveBook(e) {
+    e.preventDefault();
+    const btn = e.submitter; if (btn) btn.disabled = true;
+    const g = id => document.getElementById('bf_' + id);
+    const body = {
+      title: g('title').value, author: g('author').value, category: g('category').value, price: g('price').value,
+      oldPrice: g('oldPrice').value || null, pages: g('pages').value, publisher: g('publisher').value, coverType: g('coverType').value,
+      badge: g('badge').value, isBestseller: g('isBestseller').checked, theme: g('theme').value, pattern: g('pattern').value || undefined,
+      description: g('description').value
+    };
+    try {
+      if (editingBookId) {
+        const { book } = await api('/books/' + editingBookId, { method: 'PUT', body });
+        state.books = state.books.map(x => x.id === book.id ? book : x);
+        showToast(`"${book.title}" yangilandi`);
+      } else {
+        const { book } = await api('/books', { method: 'POST', body });
+        state.books.unshift(book);
+        showToast(`"${book.title}" katalogga qo'shildi!`);
+      }
+      editingBookId = null;
+      renderCatalog(); renderHeroShowcase(); switchAdminTab('books');
+    } catch (err) { showToast(err.message, 'error'); if (btn) btn.disabled = false; }
+  }
+
+  async function setPaymentStatus(id, paymentStatus) {
+    try { await api(`/orders/${id}/payment`, { method: 'PATCH', body: { paymentStatus } }); showToast('To\'lov holati yangilandi'); renderAdminOrders(); loadAdminStats(); }
+    catch (err) { showToast(err.message, 'error'); }
+  }
+
+  // Xavfsizlik: karta o'zgarishidan oldin admin parolini qayta so'raymiz
+  function askPassword(title) {
+    return new Promise(resolve => {
+      const w = document.createElement('div');
+      w.className = 'fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-900/60';
+      w.innerHTML = `<form class="bg-cream w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-stone-200 space-y-4">
+        <h4 class="font-serif text-lg font-bold text-slate-900">${escapeHtml(title)}</h4>
+        <p class="text-xs text-slate-500">Xavfsizlik uchun joriy admin parolingizni kiriting.</p>
+        <input type="password" required autocomplete="current-password" class="inp">
+        <div class="flex gap-2"><button class="flex-1 py-2.5 rounded-xl bg-forest text-cream text-sm font-semibold cursor-pointer">Tasdiqlash</button>
+        <button type="button" class="px-4 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold cursor-pointer">Bekor</button></div></form>`;
+      document.body.appendChild(w);
+      const f = w.querySelector('form'), i = w.querySelector('input'); i.focus();
+      const done = v => { w.remove(); resolve(v); };
+      f.onsubmit = ev => { ev.preventDefault(); done(i.value); };
+      f.querySelector('button[type=button]').onclick = () => done(null);
+    });
+  }
+
+  async function renderAdminCards() {
+    const body = document.getElementById('adminBody');
+    body.innerHTML = '<p class="text-center text-sm text-slate-500 py-10">Yuklanmoqda...</p>';
+    try {
+      const { cards } = await api('/admin/payment-cards');
+      if (state.adminTab !== 'cards') return;
+      body.innerHTML = `<div class="max-w-2xl mx-auto space-y-6">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 leading-relaxed">
+          Mijozlar “Karta orqali” to'lovni tanlaganda faqat shu yerdagi <b>faol</b> karta(lar) ko'rsatiladi. Kartani <b>faqat admin</b> qo'shishi, o'chirishi mumkin;
+          har bir o'zgarish uchun parol so'raladi va Telegramga ogohlantirish yuboriladi.
+        </div>
+        <div class="space-y-2.5">${cards.length ? cards.map(c => `
+          <div class="flex flex-wrap items-center gap-3 p-4 bg-white rounded-2xl border ${c.active ? 'border-emerald-300' : 'border-stone-200 opacity-70'}">
+            <div class="flex-1 min-w-[200px]">
+              <p class="font-mono text-base font-bold tracking-wider text-slate-900">${escapeHtml(c.number)}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.holder)}${c.bank ? ' · ' + escapeHtml(c.bank) : ''}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}">${c.active ? 'Faol' : 'Nofaol'}</span>
+            <button onclick="toggleCard(${c.id}, ${!c.active})" class="px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold hover:border-forest hover:text-forest cursor-pointer">${c.active ? 'O\'chirib qo\'yish' : 'Faollashtirish'}</button>
+            <button onclick="deleteCard(${c.id})" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 cursor-pointer">O'chirish</button>
+          </div>`).join('') : '<p class="text-center text-sm text-slate-500 py-6">Hali karta qo\'shilmagan. Karta qo\'shilmaguncha mijozlar faqat naqd to\'lov qila oladi.</p>'}</div>
+        <form onsubmit="addCard(event)" class="space-y-4 bg-white rounded-2xl border border-stone-200/80 p-5">
+          <h4 class="font-serif text-lg font-bold text-slate-900">Yangi karta qo'shish</h4>
+          <div><label class="lbl">Karta raqami (16 ta raqam) *</label><input id="pc_number" required inputmode="numeric" maxlength="19" placeholder="8600 0000 0000 0000" class="inp font-mono" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,16).replace(/(\\d{4})(?=\\d)/g,'$1 ')"></div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><label class="lbl">Karta egasi *</label><input id="pc_holder" required maxlength="60" class="inp" placeholder="ISM FAMILIYA"></div>
+            <div><label class="lbl">Bank (ixtiyoriy)</label><input id="pc_bank" maxlength="40" class="inp" placeholder="Masalan: Uzcard, Humo"></div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md cursor-pointer">Kartani qo'shish</button>
+        </form></div>`;
+    } catch (err) { body.innerHTML = `<p class="text-center text-sm text-rose-600 py-10">${escapeHtml(err.message)}</p>`; }
+  }
+
+  async function addCard(e) {
+    e.preventDefault();
+    const number = document.getElementById('pc_number').value, holder = document.getElementById('pc_holder').value, bank = document.getElementById('pc_bank').value;
+    const password = await askPassword("Yangi kartani qo'shish"); if (password === null) return;
+    try { await api('/admin/payment-cards', { method: 'POST', body: { number, holder, bank, password } }); showToast("Karta qo'shildi"); renderAdminCards(); }
+    catch (err) { showToast(err.message, 'error'); }
+  }
+  async function toggleCard(id, active) {
+    const password = await askPassword(active ? 'Kartani faollashtirish' : "Kartani o'chirib qo'yish"); if (password === null) return;
+    try { await api('/admin/payment-cards/' + id, { method: 'PUT', body: { active, password } }); showToast('Karta yangilandi'); renderAdminCards(); }
+    catch (err) { showToast(err.message, 'error'); }
+  }
+  async function deleteCard(id) {
+    if (!confirm("Bu kartani butunlay o'chirishni tasdiqlaysizmi?")) return;
+    const password = await askPassword("Kartani o'chirish"); if (password === null) return;
+    try { await api('/admin/payment-cards/' + id, { method: 'DELETE', body: { password } }); showToast("Karta o'chirildi", 'info'); renderAdminCards(); }
+    catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function renderAdminTelegram() {
+    const body = document.getElementById('adminBody');
+    body.innerHTML = '<p class="text-center text-sm text-slate-500 py-10">Tekshirilmoqda...</p>';
+    try {
+      const s = await api('/admin/telegram');
+      if (state.adminTab !== 'telegram') return;
+      const ok = s.configured && s.tokenOk;
+      const badge = !s.configured ? ['bg-rose-100 text-rose-800', 'Sozlanmagan'] : ok ? ['bg-emerald-100 text-emerald-800', 'Ulangan'] : ['bg-rose-100 text-rose-800', 'Xato'];
+      const when = ts => ts ? new Date(ts).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '—';
+      body.innerHTML = `<div class="max-w-2xl mx-auto space-y-5">
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-3">
+          <div class="flex items-center justify-between"><h4 class="font-serif text-lg font-bold text-slate-900">Telegram bot holati</h4><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badge[0]}">${badge[1]}</span></div>
+          <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+            <p><span class="text-slate-500">Bot:</span> <strong>${s.botName ? '@' + escapeHtml(s.botName) : '—'}</strong></p>
+            <p><span class="text-slate-500">Chatlar soni:</span> <strong>${s.chats}</strong></p>
+            <p><span class="text-slate-500">Oxirgi muvaffaqiyatli yuborish:</span> ${when(s.lastOk)}</p>
+            <p><span class="text-slate-500">Navbatda kutayotgan xabarlar:</span> <strong>${s.pending}</strong></p>
+          </div>
+          ${s.tokenError ? `<p class="text-xs text-rose-600 font-medium">⚠ ${escapeHtml(s.tokenError)}</p>` : ''}
+          ${s.lastError ? `<p class="text-xs text-rose-600 font-medium">⚠ Oxirgi xato: ${escapeHtml(s.lastError)}</p>` : ''}
+          ${!s.configured ? `<p class="text-xs text-rose-600 font-medium">.env faylida TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID yo'q.</p>` : ''}
+          <button onclick="runTelegramTest(this)" ${s.configured ? '' : 'disabled'} class="w-full py-3 rounded-xl bg-forest hover:bg-forest-dark text-cream font-semibold shadow-md cursor-pointer disabled:opacity-50">Test xabar yuborish</button>
+          <div id="tgTestResult" class="text-sm space-y-1"></div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 leading-relaxed space-y-1">
+          <p class="font-bold">Sozlash (bir marta):</p>
+          <p>1) Telegramda <b>@BotFather</b> → /newbot → token oling va <code>.env</code> ga <code>TELEGRAM_BOT_TOKEN=</code> deb yozing.</p>
+          <p>2) Yangi botingizni oching va <b>/start</b> bosing (guruhga xabar kerak bo'lsa, botni guruhga qo'shing).</p>
+          <p>3) Serverda <code>npm run telegram</code> ni ishga tushiring — chat ID ni o'zi topib <code>.env</code> ga yozadi.</p>
+          <p>4) Serverni qayta ishga tushiring va shu yerda "Test xabar yuborish" ni bosing.</p>
+          <p class="pt-1">Xabar yuborilmasa, u navbatda saqlanadi va avtomatik qayta uriniladi — buyurtma xabarlari yo'qolmaydi.</p>
+        </div></div>`;
+    } catch (err) { body.innerHTML = `<p class="text-center text-sm text-rose-600 py-10">${escapeHtml(err.message)}</p>`; }
+  }
+
+  async function runTelegramTest(btn) {
+    btn.disabled = true; btn.textContent = 'Yuborilmoqda...';
+    const box = document.getElementById('tgTestResult');
+    try {
+      const r = await api('/admin/telegram/test', { method: 'POST' });
+      box.innerHTML = r.results.map(x => x.ok
+        ? `<p class="text-emerald-700 font-medium">✓ ${escapeHtml(x.chat)} — yuborildi. Telegramni tekshiring!</p>`
+        : `<p class="text-rose-600 font-medium">✕ ${escapeHtml(x.chat)} — ${escapeHtml(x.error)}</p>`).join('') || '<p class="text-rose-600">Sozlanmagan</p>';
+    } catch (err) { box.innerHTML = `<p class="text-rose-600 font-medium">${escapeHtml(err.message)}</p>`; }
+    btn.disabled = false; btn.textContent = 'Test xabar yuborish';
+  }
+
+  // Yangi buyurtma kelganda admin sahifada ham xabar oladi (har 20 soniyada tekshiriladi)
+  function refreshNewDot() {
+    const d = document.getElementById('adminNewDot');
+    if (d) { d.textContent = state.newOrders; d.classList.toggle('hidden', state.newOrders === 0); }
+  }
+  async function pollAdmin() {
+    if (!isAdmin()) return;
+    try {
+      const s = await api('/admin/stats');
+      if (state.lastOrderId !== null && s.latestOrderId > state.lastOrderId) {
+        const diff = s.newOrders;
+        showToast(`🛒 Yangi buyurtma keldi! (kutilayotgan: ${diff})`, 'warning'); beep();
+        if (!adminModal.classList.contains('hidden') && state.adminTab === 'orders') renderAdminOrders();
+        if (!adminModal.classList.contains('hidden')) loadAdminStats();
+      }
+      state.lastOrderId = s.latestOrderId; state.newOrders = s.newOrders; refreshNewDot();
+    } catch (_) {}
+  }
+  function startAdminPolling() {
+    stopAdminPolling();
+    if (!isAdmin()) return;
+    api('/admin/stats').then(s => { state.lastOrderId = s.latestOrderId; state.newOrders = s.newOrders; refreshNewDot(); }).catch(() => {});
+    state.pollTimer = setInterval(pollAdmin, 20000);
+  }
+  function stopAdminPolling() { if (state.pollTimer) clearInterval(state.pollTimer); state.pollTimer = null; }
+
+  // =========================================================================
+  // 10. QIDIRUV, OBUNA, BADGELAR
+  // =========================================================================
+  function handleSearchInput(val) { state.searchQuery = val; desktopSearchInput.value = val; mobileSearchInput.value = val; renderCatalog(); }
+  function handleNewsletter(e) { e.preventDefault(); if (newsletterEmail.value.trim()) { showToast("Obunangiz tasdiqlandi!"); newsletterEmail.value = ''; } }
+  function updateBadges() {
+    cartBadge.textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+    const wb = document.getElementById('wishlistBadge');
+    wb.textContent = state.wishlist.length; wb.classList.toggle('hidden', !state.wishlist.length); wb.classList.toggle('flex', !!state.wishlist.length);
+  }
+
+  ['bookDetailModal', 'checkoutModal', 'authModal', 'myOrdersModal', 'wishlistModal', 'adminModal'].forEach(id => {
+    document.getElementById(id).addEventListener('mousedown', e => { if (e.target.id === id) closeModal(id); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { ['bookDetailModal', 'checkoutModal', 'authModal', 'myOrdersModal', 'wishlistModal', 'adminModal'].forEach(closeModal); closeCartDrawer(); }
+  });
+
+  // =========================================================================
+  // 11. ISHGA TUSHIRISH
+  // =========================================================================
+  document.addEventListener('DOMContentLoaded', async () => {
+    state.cart = lsGet('mutolaa_cart_v2', []); state.wishlist = lsGet('mutolaa_wishlist_v2', []);
+    desktopSearchInput.addEventListener('input', e => handleSearchInput(e.target.value));
+    mobileSearchInput.addEventListener('input', e => handleSearchInput(e.target.value));
+    renderAuthArea(); renderCategoryPills(); updateBestsellerBtnUI(); updateBadges();
+
+    try {
+      const [{ books }, { user }] = await Promise.all([api('/books'), api('/auth/me')]);
+      state.books = books; state.user = user;
+    } catch (err) {
+      resultsCount.textContent = 'Kitoblarni yuklab bo\'lmadi';
+      showToast(err.message, 'error');
+    }
+    state.wishlist = state.wishlist.filter(id => state.books.some(b => b.id === id));
+    renderAuthArea(); renderHeroShowcase(); renderCatalog(); updateBadges(); renderCart();
+    startAdminPolling();
+  });
+  </script>
+</body>
+</html>
